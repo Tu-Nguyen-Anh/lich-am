@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đổi Dương lịch sang Âm lịch (Việt Nam)</title>
+<style>
+  :root {
+    --bg: #fdf6e3;
+    --card: #ffffff;
+    --primary: #8b0000;
+    --accent: #c9a227;
+    --text: #2b2b2b;
+    --muted: #6b6b6b;
+    --border: #e3d9b8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .container {
+    width: 100%;
+    max-width: 640px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    overflow: hidden;
+  }
+  header {
+    background: linear-gradient(135deg, var(--primary), #a52a2a);
+    color: #fff;
+    padding: 20px 24px;
+    text-align: center;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 22px;
+    letter-spacing: 0.5px;
+  }
+  header p {
+    margin: 6px 0 0;
+    font-size: 13px;
+    opacity: 0.85;
+  }
+  .form {
+    padding: 22px 24px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .err {
+    color: #b00020;
+    font-size: 13px;
+    margin-top: 4px;
+    min-height: 18px;
+  }
+  label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  input[type="text"], input[type="date"], input[type="time"], select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 15px;
+    background: #fffdf5;
+    color: var(--text);
+  }
+  .dt-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #fffdf5;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 18px;
+    flex-wrap: wrap;
+  }
+  .dt-row:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(139, 0, 0, 0.08);
+  }
+  .dt-row input.cell {
+    border: none;
+    background: transparent;
+    font-size: 18px;
+    font-weight: 600;
+    text-align: center;
+    color: var(--text);
+    padding: 4px 2px;
+    outline: none;
+    -moz-appearance: textfield;
+  }
+  .dt-row input.cell::-webkit-outer-spin-button,
+  .dt-row input.cell::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .dt-row input.w2 { width: 2.4ch; }
+  .dt-row input.w4 { width: 4.4ch; }
+  .dt-row .sep { color: var(--muted); font-weight: 400; }
+  .dt-row .group-gap { width: 12px; display: inline-block; }
+  .quick {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+  .quick button {
+    flex: 0 0 auto;
+    width: auto;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    background: #faf3dc;
+    color: var(--primary);
+    border: 1px solid var(--border);
+  }
+  .quick button:hover { background: #f0e9cf; }
+  button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  button:hover { background: #6e0000; }
+  .result {
+    padding: 18px 24px 24px;
+    border-top: 1px dashed var(--border);
+    margin-top: 6px;
+  }
+  .result.hidden { display: none; }
+  .lunar-main {
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .lunar-main .big {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .lunar-main .sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 18px;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #f0e9cf;
+    font-size: 14px;
+  }
+  .row .k { color: var(--muted); }
+  .row .v { font-weight: 600; color: var(--text); }
+  .canchi-block {
+    margin-top: 14px;
+    background: #fffdf3;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .canchi-block h3 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .canchi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px 18px;
+    font-size: 14px;
+  }
+  .canchi-grid .item {
+    display: flex;
+    justify-content: space-between;
+  }
+  .canchi-grid .item .label { color: var(--muted); }
+  .canchi-grid .item .value { font-weight: 600; color: var(--primary); }
+  footer {
+    text-align: center;
+    padding: 12px;
+    font-size: 12px;
+    color: var(--muted);
+    background: #faf3dc;
+  }
+  @media (max-width: 480px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Đổi Dương lịch → Âm lịch</h1>
+      <p>Âm lịch Việt Nam (múi giờ GMT+7) · Kèm Can Chi năm / tháng / ngày / giờ</p>
+    </header>
+
+    <div class="form">
+      <div>
+        <label>Ngày giờ dương lịch</label>
+        <div class="dt-row" id="dtRow">
+          <input class="cell w2" id="iDay"   inputmode="numeric" maxlength="2" placeholder="DD" aria-label="Ngày">
+          <span class="sep">/</span>
+          <input class="cell w2" id="iMonth" inputmode="numeric" maxlength="2" placeholder="MM" aria-label="Tháng">
+          <span class="sep">/</span>
+          <input class="cell w4" id="iYear"  inputmode="numeric" maxlength="4" placeholder="YYYY" aria-label="Năm">
+          <span class="group-gap"></span>
+          <input class="cell w2" id="iHour"  inputmode="numeric" maxlength="2" placeholder="HH" aria-label="Giờ">
+          <span class="sep">:</span>
+          <input class="cell w2" id="iMin"   inputmode="numeric" maxlength="2" placeholder="MM" aria-label="Phút">
+        </div>
+        <div class="quick">
+          <button type="button" id="btnNow">Bây giờ</button>
+          <button type="button" id="btnToday">Hôm nay 12:00</button>
+          <button type="button" id="btnClear">Xóa</button>
+        </div>
+        <div class="err" id="errMsg"></div>
+      </div>
+      <div>
+        <button id="convertBtn">Chuyển đổi</button>
+      </div>
+    </div>
+
+    <div class="result hidden" id="result">
+      <div class="lunar-main">
+        <div class="big" id="lunarBig">—</div>
+        <div class="sub" id="lunarSub">—</div>
+      </div>
+
+      <div class="grid">
+        <div class="row"><span class="k">Ngày dương</span><span class="v" id="solarOut">—</span></div>
+        <div class="row"><span class="k">Thứ</span><span class="v" id="weekday">—</span></div>
+        <div class="row"><span class="k">Ngày âm</span><span class="v" id="lunarDay">—</span></div>
+        <div class="row"><span class="k">Tháng âm</span><span class="v" id="lunarMonth">—</span></div>
+        <div class="row"><span class="k">Năm âm</span><span class="v" id="lunarYear">—</span></div>
+        <div class="row"><span class="k">Tháng nhuận?</span><span class="v" id="leap">—</span></div>
+      </div>
+
+      <div class="canchi-block">
+        <h3>Can Chi</h3>
+        <div class="canchi-grid">
+          <div class="item"><span class="label">Năm</span><span class="value" id="ccYear">—</span></div>
+          <div class="item"><span class="label">Tháng</span><span class="value" id="ccMonth">—</span></div>
+          <div class="item"><span class="label">Ngày</span><span class="value" id="ccDay">—</span></div>
+          <div class="item"><span class="label">Giờ</span><span class="value" id="ccHour">—</span></div>
+        </div>
+      </div>
+
+      <div class="canchi-block">
+        <h3>Tiết khí</h3>
+        <div class="canchi-grid">
+          <div class="item"><span class="label">Tiết hiện tại</span><span class="value" id="solarTerm">—</span></div>
+        </div>
+      </div>
+    </div>
+
+    <footer>Thuật toán: Hồ Ngọc Đức · Múi giờ Việt Nam (GMT+7)</footer>
+  </div>
+
+<script>
+/* =========================================================
+   Vietnamese Lunar Calendar Algorithm
+   Adapted from Hồ Ngọc Đức (https://www.informatik.uni-leipzig.de/~duc/amlich/)
+   Released under public domain by the original author.
+   ========================================================= */
+
+const PI = Math.PI;
+const TIMEZONE = 7; // Vietnam timezone
+
+const CAN = ["Giáp","Ất","Bính","Đinh","Mậu","Kỷ","Canh","Tân","Nhâm","Quý"];
+const CHI = ["Tý","Sửu","Dần","Mão","Thìn","Tỵ","Ngọ","Mùi","Thân","Dậu","Tuất","Hợi"];
+const WEEKDAYS = ["Chủ nhật","Thứ Hai","Thứ Ba","Thứ Tư","Thứ Năm","Thứ Sáu","Thứ Bảy"];
+const SOLAR_TERMS = [
+  "Lập xuân","Vũ thủy","Kinh trập","Xuân phân","Thanh minh","Cốc vũ",
+  "Lập hạ","Tiểu mãn","Mang chủng","Hạ chí","Tiểu thử","Đại thử",
+  "Lập thu","Xử thử","Bạch lộ","Thu phân","Hàn lộ","Sương giáng",
+  "Lập đông","Tiểu tuyết","Đại tuyết","Đông chí","Tiểu hàn","Đại hàn"
+];
+
+function INT(d) { return Math.floor(d); }
+
+function jdFromDate(dd, mm, yy) {
+  const a = INT((14 - mm) / 12);
+  const y = yy + 4800 - a;
+  const m = mm + 12 * a - 3;
+  let jd = dd + INT((153 * m + 2) / 5) + 365 * y + INT(y / 4) - INT(y / 100) + INT(y / 400) - 32045;
+  if (jd < 2299161) {
+    jd = dd + INT((153 * m + 2) / 5) + 365 * y + INT(y / 4) - 32083;
+  }
+  return jd;
+}
+
+function jdToDate(jd) {
+  let a, b, c;
+  if (jd > 2299160) {
+    a = jd + 32044;
+    b = INT((4 * a + 3) / 146097);
+    c = a - INT((146097 * b) / 4);
+  } else {
+    b = 0;
+    c = jd + 32082;
+  }
+  const d = INT((4 * c + 3) / 1461);
+  const e = c - INT((1461 * d) / 4);
+  const m = INT((5 * e + 2) / 153);
+  const day = e - INT((153 * m + 2) / 5) + 1;
+  const month = m + 3 - 12 * INT(m / 10);
+  const year = b * 100 + d - 4800 + INT(m / 10);
+  return [day, month, year];
+}
+
+function getNewMoonDay(k, timeZone) {
+  const T = k / 1236.85;
+  const T2 = T * T;
+  const T3 = T2 * T;
+  const dr = PI / 180;
+  let Jd1 = 2415020.75933 + 29.53058868 * k + 0.0001178 * T2 - 0.000000155 * T3;
+  Jd1 = Jd1 + 0.00033 * Math.sin((166.56 + 132.87 * T - 0.009173 * T2) * dr);
+  const M = 359.2242 + 29.10535608 * k - 0.0000333 * T2 - 0.00000347 * T3;
+  const Mpr = 306.0253 + 385.81691806 * k + 0.0107306 * T2 + 0.00001236 * T3;
+  const F = 21.2964 + 390.67050646 * k - 0.0016528 * T2 - 0.00000239 * T3;
+  let C1 = (0.1734 - 0.000393 * T) * Math.sin(M * dr) + 0.0021 * Math.sin(2 * dr * M);
+  C1 = C1 - 0.4068 * Math.sin(Mpr * dr) + 0.0161 * Math.sin(dr * 2 * Mpr);
+  C1 = C1 - 0.0004 * Math.sin(dr * 3 * Mpr);
+  C1 = C1 + 0.0104 * Math.sin(dr * 2 * F) - 0.0051 * Math.sin(dr * (M + Mpr));
+  C1 = C1 - 0.0074 * Math.sin(dr * (M - Mpr)) + 0.0004 * Math.sin(dr * (2 * F + M));
+  C1 = C1 - 0.0004 * Math.sin(dr * (2 * F - M)) - 0.0006 * Math.sin(dr * (2 * F + Mpr));
+  C1 = C1 + 0.0010 * Math.sin(dr * (2 * F - Mpr)) + 0.0005 * Math.sin(dr * (2 * Mpr + M));
+  let deltat;
+  if (T < -11) {
+    deltat = 0.001 + 0.000839 * T + 0.0002261 * T2 - 0.00000845 * T3 - 0.000000081 * T * T3;
+  } else {
+    deltat = -0.000278 + 0.000265 * T + 0.000262 * T2;
+  }
+  const JdNew = Jd1 + C1 - deltat;
+  return INT(JdNew + 0.5 + timeZone / 24);
+}
+
+function getSunLongitude(jdn, timeZone) {
+  const T = (jdn - 2451545.5 - timeZone / 24) / 36525;
+  const T2 = T * T;
+  const dr = PI / 180;
+  const M = 357.52910 + 35999.05030 * T - 0.0001559 * T2 - 0.00000048 * T * T2;
+  const L0 = 280.46645 + 36000.76983 * T + 0.0003032 * T2;
+  let DL = (1.914600 - 0.004817 * T - 0.000014 * T2) * Math.sin(dr * M);
+  DL = DL + (0.019993 - 0.000101 * T) * Math.sin(dr * 2 * M) + 0.000290 * Math.sin(dr * 3 * M);
+  let L = L0 + DL;
+  L = L * dr;
+  L = L - PI * 2 * INT(L / (PI * 2));
+  return INT(L / PI * 6);
+}
+
+function getLunarMonth11(yy, timeZone) {
+  const off = jdFromDate(31, 12, yy) - 2415021;
+  const k = INT(off / 29.530588853);
+  let nm = getNewMoonDay(k, timeZone);
+  const sunLong = getSunLongitude(nm, timeZone);
+  if (sunLong >= 9) {
+    nm = getNewMoonDay(k - 1, timeZone);
+  }
+  return nm;
+}
+
+function getLeapMonthOffset(a11, timeZone) {
+  const k = INT((a11 - 2415021.076998695) / 29.530588853 + 0.5);
+  let last = 0;
+  let i = 1;
+  let arc = getSunLongitude(getNewMoonDay(k + i, timeZone), timeZone);
+  do {
+    last = arc;
+    i++;
+    arc = getSunLongitude(getNewMoonDay(k + i, timeZone), timeZone);
+  } while (arc !== last && i < 14);
+  return i - 1;
+}
+
+function convertSolar2Lunar(dd, mm, yy, timeZone) {
+  const dayNumber = jdFromDate(dd, mm, yy);
+  const k = INT((dayNumber - 2415021.076998695) / 29.530588853);
+  let monthStart = getNewMoonDay(k + 1, timeZone);
+  if (monthStart > dayNumber) {
+    monthStart = getNewMoonDay(k, timeZone);
+  }
+  let a11 = getLunarMonth11(yy, timeZone);
+  let b11 = a11;
+  let lunarYear;
+  if (a11 >= monthStart) {
+    lunarYear = yy;
+    a11 = getLunarMonth11(yy - 1, timeZone);
+  } else {
+    lunarYear = yy + 1;
+    b11 = getLunarMonth11(yy + 1, timeZone);
+  }
+  const lunarDay = dayNumber - monthStart + 1;
+  const diff = INT((monthStart - a11) / 29);
+  let lunarLeap = 0;
+  let lunarMonth = diff + 11;
+  if (b11 - a11 > 365) {
+    const leapMonthDiff = getLeapMonthOffset(a11, timeZone);
+    if (diff >= leapMonthDiff) {
+      lunarMonth = diff + 10;
+      if (diff === leapMonthDiff) {
+        lunarLeap = 1;
+      }
+    }
+  }
+  if (lunarMonth > 12) lunarMonth = lunarMonth - 12;
+  if (lunarMonth >= 11 && diff < 4) lunarYear -= 1;
+  return [lunarDay, lunarMonth, lunarYear, lunarLeap];
+}
+
+/* ==== Can Chi helpers ==== */
+function getYearCanChi(year) {
+  return CAN[(year + 6) % 10] + " " + CHI[(year + 8) % 12];
+}
+
+function getMonthCanChi(lunarMonth, lunarYear) {
+  const canIndex = (lunarYear * 12 + lunarMonth + 3) % 10;
+  const chiIndex = (lunarMonth + 1) % 12;
+  return CAN[canIndex] + " " + CHI[chiIndex];
+}
+
+function getDayCanChi(jd) {
+  return CAN[(jd + 9) % 10] + " " + CHI[(jd + 1) % 12];
+}
+
+function getHourCanChi(jd, hour) {
+  const chiIndex = Math.floor((hour + 1) / 2) % 12;
+  const dayCan = (jd + 9) % 10;
+  const canIndex = (dayCan * 2 + chiIndex) % 10;
+  return CAN[canIndex] + " " + CHI[chiIndex];
+}
+
+function getDayCanIndex(jd) {
+  return (jd + 9) % 10;
+}
+
+/* ==== Solar term ==== */
+function getSolarTerm(jd, timeZone) {
+  const T = (jd - 2451545.5 - timeZone / 24) / 36525;
+  const T2 = T * T;
+  const dr = PI / 180;
+  const M = 357.52910 + 35999.05030 * T - 0.0001559 * T2 - 0.00000048 * T * T2;
+  const L0 = 280.46645 + 36000.76983 * T + 0.0003032 * T2;
+  let DL = (1.914600 - 0.004817 * T - 0.000014 * T2) * Math.sin(dr * M);
+  DL = DL + (0.019993 - 0.000101 * T) * Math.sin(dr * 2 * M) + 0.000290 * Math.sin(dr * 3 * M);
+  let L = L0 + DL;
+  L = L * dr;
+  L = L - PI * 2 * INT(L / (PI * 2));
+  return INT(L * 12 / PI);
+}
+
+/* ==== UI ==== */
+function pad(n) { return n < 10 ? "0" + n : "" + n; }
+
+function readCells() {
+  const get = id => document.getElementById(id).value.trim();
+  const dStr = get("iDay"), mStr = get("iMonth"), yStr = get("iYear");
+  const hStr = get("iHour"), miStr = get("iMin");
+  if (!dStr || !mStr || !yStr) return { error: "Vui lòng nhập đủ ngày, tháng, năm." };
+  let dd = parseInt(dStr, 10);
+  let mm = parseInt(mStr, 10);
+  let yy = parseInt(yStr, 10);
+  if (yStr.length === 2) yy += yy < 50 ? 2000 : 1900;
+  const hh = hStr === "" ? 12 : parseInt(hStr, 10);
+  const mi = miStr === "" ? 0 : parseInt(miStr, 10);
+  if (isNaN(dd) || isNaN(mm) || isNaN(yy) || isNaN(hh) || isNaN(mi))
+    return { error: "Chỉ được nhập số." };
+  if (mm < 1 || mm > 12) return { error: "Tháng không hợp lệ (1–12)." };
+  if (yy < 1900 || yy > 2100) return { error: "Năm phải trong khoảng 1900–2100." };
+  const daysInMonth = new Date(yy, mm, 0).getDate();
+  if (dd < 1 || dd > daysInMonth) return { error: `Ngày không hợp lệ (1–${daysInMonth} cho tháng ${mm}/${yy}).` };
+  if (hh < 0 || hh > 23) return { error: "Giờ không hợp lệ (0–23)." };
+  if (mi < 0 || mi > 59) return { error: "Phút không hợp lệ (0–59)." };
+  return { dd, mm, yy, hh, mi };
+}
+
+function convert() {
+  const errEl = document.getElementById("errMsg");
+  errEl.textContent = "";
+  const parsed = readCells();
+  if (parsed.error) {
+    errEl.textContent = parsed.error;
+    document.getElementById("result").classList.add("hidden");
+    return;
+  }
+  const { dd, mm, yy, hh, mi } = parsed;
+
+  const [lDay, lMonth, lYear, leap] = convertSolar2Lunar(dd, mm, yy, TIMEZONE);
+  const jd = jdFromDate(dd, mm, yy);
+
+  const yearCC = getYearCanChi(lYear);
+  const monthCC = getMonthCanChi(lMonth, lYear);
+  const dayCC = getDayCanChi(jd);
+  const hourCC = getHourCanChi(jd, hh);
+
+  const dateObj = new Date(yy, mm - 1, dd);
+  const weekday = WEEKDAYS[dateObj.getDay()];
+
+  const termIdx = getSolarTerm(jd, TIMEZONE);
+  const term = SOLAR_TERMS[termIdx % 24];
+
+  document.getElementById("lunarBig").textContent =
+    `${pad(lDay)}/${pad(lMonth)}${leap ? " (nhuận)" : ""}/${lYear}`;
+  document.getElementById("lunarSub").textContent =
+    `Ngày ${dayCC} · Tháng ${monthCC} · Năm ${yearCC}`;
+
+  document.getElementById("solarOut").textContent = `${pad(dd)}/${pad(mm)}/${yy} ${pad(hh)}:${pad(mi)}`;
+  document.getElementById("weekday").textContent = weekday;
+  document.getElementById("lunarDay").textContent = `${pad(lDay)} (${dayCC})`;
+  document.getElementById("lunarMonth").textContent = `${pad(lMonth)}${leap ? " nhuận" : ""} (${monthCC})`;
+  document.getElementById("lunarYear").textContent = `${lYear} (${yearCC})`;
+  document.getElementById("leap").textContent = leap ? "Có" : "Không";
+
+  document.getElementById("ccYear").textContent = yearCC;
+  document.getElementById("ccMonth").textContent = monthCC;
+  document.getElementById("ccDay").textContent = dayCC;
+  document.getElementById("ccHour").textContent = hourCC;
+
+  document.getElementById("solarTerm").textContent = term;
+
+  document.getElementById("result").classList.remove("hidden");
+}
+
+// ==== Form helpers (auto-advance, paste, quick-fill) ====
+const CELL_IDS = ["iDay", "iMonth", "iYear", "iHour", "iMin"];
+
+function setCells(dd, mm, yy, hh, mi) {
+  document.getElementById("iDay").value = pad(dd);
+  document.getElementById("iMonth").value = pad(mm);
+  document.getElementById("iYear").value = yy;
+  document.getElementById("iHour").value = pad(hh);
+  document.getElementById("iMin").value = pad(mi);
+}
+
+function clearCells() {
+  CELL_IDS.forEach(id => document.getElementById(id).value = "");
+  document.getElementById("iDay").focus();
+  document.getElementById("errMsg").textContent = "";
+  document.getElementById("result").classList.add("hidden");
+}
+
+function fillNow(useNoon) {
+  const t = new Date();
+  setCells(
+    t.getDate(),
+    t.getMonth() + 1,
+    t.getFullYear(),
+    useNoon ? 12 : t.getHours(),
+    useNoon ? 0 : t.getMinutes()
+  );
+  convert();
+}
+
+function setupCells() {
+  CELL_IDS.forEach((id, idx) => {
+    const el = document.getElementById(id);
+    const max = parseInt(el.getAttribute("maxlength"), 10);
+
+    // Strip non-digits as user types; auto-advance when full.
+    el.addEventListener("input", e => {
+      const cleaned = el.value.replace(/\D/g, "").slice(0, max);
+      if (cleaned !== el.value) el.value = cleaned;
+      if (el.value.length >= max && idx < CELL_IDS.length - 1) {
+        document.getElementById(CELL_IDS[idx + 1]).focus();
+        document.getElementById(CELL_IDS[idx + 1]).select();
+      }
+    });
+
+    // Backspace on empty cell -> jump back.
+    el.addEventListener("keydown", e => {
+      if (e.key === "Backspace" && el.value === "" && idx > 0) {
+        e.preventDefault();
+        const prev = document.getElementById(CELL_IDS[idx - 1]);
+        prev.focus();
+        prev.value = prev.value.slice(0, -1);
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        convert();
+      } else if ((e.key === "/" || e.key === ":" || e.key === " " || e.key === "-" || e.key === ".") && idx < CELL_IDS.length - 1) {
+        // Treat separator key as "next field".
+        e.preventDefault();
+        document.getElementById(CELL_IDS[idx + 1]).focus();
+      } else if (e.key === "ArrowRight" && el.selectionStart === el.value.length && idx < CELL_IDS.length - 1) {
+        e.preventDefault();
+        document.getElementById(CELL_IDS[idx + 1]).focus();
+      } else if (e.key === "ArrowLeft" && el.selectionStart === 0 && idx > 0) {
+        e.preventDefault();
+        const prev = document.getElementById(CELL_IDS[idx - 1]);
+        prev.focus();
+        prev.setSelectionRange(prev.value.length, prev.value.length);
+      }
+    });
+
+    el.addEventListener("focus", () => el.select());
+
+    // Paste support: "29/06/2002 23:00" anywhere -> distribute across cells.
+    el.addEventListener("paste", e => {
+      const text = (e.clipboardData || window.clipboardData).getData("text");
+      const m = text.match(/(\d{1,2})\D+(\d{1,2})\D+(\d{2,4})(?:\D+(\d{1,2})(?:\D+(\d{1,2}))?)?/);
+      if (m) {
+        e.preventDefault();
+        let yy = parseInt(m[3], 10);
+        if (m[3].length === 2) yy += yy < 50 ? 2000 : 1900;
+        setCells(
+          parseInt(m[1], 10),
+          parseInt(m[2], 10),
+          yy,
+          m[4] !== undefined ? parseInt(m[4], 10) : 12,
+          m[5] !== undefined ? parseInt(m[5], 10) : 0
+        );
+        convert();
+      }
+    });
+  });
+}
+
+// init: set today
+(function init() {
+  setupCells();
+  fillNow(false);
+  document.getElementById("convertBtn").addEventListener("click", convert);
+  document.getElementById("btnNow").addEventListener("click", () => fillNow(false));
+  document.getElementById("btnToday").addEventListener("click", () => fillNow(true));
+  document.getElementById("btnClear").addEventListener("click", clearCells);
+})();
+</script>
+</body>
+</html>
